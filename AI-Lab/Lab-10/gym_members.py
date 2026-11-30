@@ -1,4 +1,3 @@
-
 import pandas as pd
 import numpy as np
 
@@ -41,3 +40,5 @@ print("\nX:", X.shape, "y:", y.shape)
 print("\nFirst two rows of X:")
 print(X[:2])
 
+print("\nRenewal counts:")
+print(members["renewed"].value_counts())
