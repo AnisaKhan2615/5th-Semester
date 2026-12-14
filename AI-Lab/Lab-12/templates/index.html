@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fruit Classifier</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f5e9, #f0fdf4, #dcfce7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            color: #1e293b;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #d1fae5;
+            color: #047857;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #14532d;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .fruit-icons {
+            font-size: 42px;
+            letter-spacing: 12px;
+            margin-top: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 22px;
+            box-shadow: 0 15px 50px rgba(22, 101, 52, 0.10);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1.5px solid #dbe3e8;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #f8fafc;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #16a34a;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.10);
+        }
+
+        .hint {
+            display: block;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.30);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 25px 18px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 16px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-icon {
+            font-size: 65px;
+            margin-bottom: 10px;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .fruit-name {
+            font-size: 34px;
+            font-weight: 700;
+            color: #166534;
+            margin: 8px 0 20px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .feature {
+            background: white;
+            padding: 12px 5px;
+            border-radius: 10px;
+            border: 1px solid #dcfce7;
+        }
+
+        .feature span {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .feature strong {
+            font-size: 16px;
+            color: #14532d;
+        }
+
+        .accuracy {
+            border-top: 1px solid #bbf7d0;
+            padding-top: 16px;
+        }
+
+        .accuracy-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 600;
+            color: #166534;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 9px;
+            background: #dcfce7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #15803d);
+            border-radius: 20px;
+        }
+
+        .error {
+            margin-top: 20px;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.8;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .feature strong {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header class="header">
+            <div class="badge">AI & MACHINE LEARNING</div>
+
+            <h1>Fruit Classifier</h1>
+
+            <p>Intelligent fruit prediction using Decision Tree</p>
+
+            <div class="fruit-icons">🍋 🍊 🍎</div>
+        </header>
+
+        <section class="card">
+
+            <h2>Enter Fruit Features</h2>
+
+            <p class="description">
+                Provide the following details to classify your fruit.
+            </p>
+
+            <form method="POST">
+
+                <div class="input-group">
+                    <label for="sweetness">🍯 Sweetness</label>
+
+                    <input
+                        id="sweetness"
+                        type="number"
+                        name="sweetness"
+                        placeholder="Enter sweetness"
+                        value="{{ sweetness }}"
+                        step="any"
+                        required
+                    >
+
+                    <span class="hint">Rating between 0 and 10</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="sourness">🍋 Sourness</label>
+
+                    <input
+                        id="sourness"
+                        type="number"
+                        name="sourness"
+                        placeholder="Enter sourness"
+                        value="{{ sourness }}"
+                        step="any"
+                        required
+                    >
+
+                    <span class="hint">Rating between 0 and 10</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="weight">⚖️ Weight (grams)</label>
+
+                    <input
+                        id="weight"
+                        type="number"
+                        name="weight_g"
+                        placeholder="Enter fruit weight"
+                        value="{{ weight }}"
+                        step="any"
+                        required
+                    >
+
+                    <span class="hint">Weight between 50 and 300 grams</span>
+                </div>
+
+                <button type="submit">
+                    🔍 Predict Fruit
+                </button>
+
+            </form>
+
+            {% if result %}
+
+            <div class="result">
+
+                <div class="result-icon">
+
+                    {% if result == "Lemon" %}
+                        🍋
+                    {% elif result == "Orange" %}
+                        🍊
+                    {% elif result == "Apple" %}
+                        🍎
+                    {% endif %}
+
+                </div>
+
+                <p class="result-label">Predicted Fruit</p>
+
+                <h2 class="fruit-name">{{ result }}</h2>
+
+                <div class="features">
+
+                    <div class="feature">
+                        <span>Sweetness</span>
+                        <strong>{{ sweetness }}</strong>
+                    </div>
+
+                    <div class="feature">
+                        <span>Sourness</span>
+                        <strong>{{ sourness }}</strong>
+                    </div>
+
+                    <div class="feature">
+                        <span>Weight</span>
+                        <strong>{{ weight }} g</strong>
+                    </div>
+
+                </div>
+
+                <div class="accuracy">
+
+                    <div class="accuracy-header">
+                        <span>Model Test Accuracy</span>
+                        <span>{{ "%.2f"|format(accuracy) }}%</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div
+                            class="progress-fill"
+                            style="width: {{ accuracy }}%;">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+            {% if error %}
+
+            <div class="error">
+                ⚠️ {{ error }}
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer class="footer">
+            <strong>Artificial Intelligence — Lab 12</strong>
+            <br>
+            Decision Tree Classifier | Python & Flask
+            <br>
+            Air University Islamabad — Kamra Campus
+        </footer>
+
+    </main>
+
+</body>
+</html>
